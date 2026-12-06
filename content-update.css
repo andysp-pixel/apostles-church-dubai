@@ -1,0 +1,4 @@
+/* Keep the remaining cards aligned after the content removal. */
+.ref-footer-grid{grid-template-columns:1.2fr 1fr}.pathway-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:767px){.ref-footer-grid,.pathway-grid{grid-template-columns:1fr}}
+@media(max-width:767px){.ref-footer-grid>div:nth-child(2){display:block}.ref-footer-grid>div:nth-child(2) h2{display:none}}

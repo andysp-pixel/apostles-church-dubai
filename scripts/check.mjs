@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const root=path.resolve(import.meta.dirname,'..'),dist=fs.existsSync(path.join(root,'dist'))?path.join(root,'dist'):root;
-const pages=['index.html','live.html','sermons.html','prayer.html','donate.html','about.html','visit.html'];
+const pages=['index.html','live.html','sermons.html','prayer.html','about.html','visit.html'];
 const htmls=new Map(pages.map(p=>[p,fs.readFileSync(path.join(dist,p),'utf8')]));
 for(const name of fs.readdirSync(dist).filter(p=>p.endsWith('.js')))execFileSync(process.execPath,['--check',path.join(dist,name)]);
 for(const [name,html] of htmls){
@@ -22,13 +22,10 @@ for(const [name,html] of htmls){
  for(const p of pages)assert.equal((nav.match(new RegExp('href="'+p.replace('.','\\.')+'"','g'))||[]).length,1,'Unique menu destination '+p);
  for(const m of html.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g))for(const id of m[1].split(' '))assert.ok(ids.includes(id),name+' invalid ARIA '+id);
  assert.ok(html.includes('design.css?v=20261105-1'));assert.ok(html.includes('id="privacy-open"'));
+ assert.ok(!/donat|Hall 601|Melliran|Mankhool|Sharaf DG|maps\.google|google\.com\/maps|<address/i.test(html),name+' removed content must stay absent');
  assert.ok(!html.includes('7 photographs')&&!html.includes('Our church in pictures')&&!html.includes('Follow us on Instagram'));
 }
 const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(dist,'config.js'),'utf8'),context);assert.equal(context.window.CHURCH_CONFIG.youtubeBroadcastId,'5F8Do2ssXno');
-const accounts=JSON.parse(fs.readFileSync(path.join(root,'scripts/donation_accounts.json'),'utf8')),donate=htmls.get('donate.html');
-for(const key of ['iban','accountNumber','paypalBotimPhone','westernUnionPhone'])assert.ok(donate.includes('data-copy="'+accounts[key]+'"'),'Copied giving detail '+key);
-for(const key of ['bankBeneficiary','paypalBotimBeneficiary','westernUnionBeneficiary'])assert.ok(donate.includes(accounts[key]));
-const numeric=(accounts.iban.slice(4)+accounts.iban.slice(0,4)).replace(/[A-Z]/g,c=>String(c.charCodeAt(0)-55));assert.equal(BigInt(numeric)%97n,1n);
 const gallery=JSON.parse(fs.readFileSync(path.join(root,'scripts/gallery.json'),'utf8'));
 for(const item of gallery)assert.equal(createHash('sha256').update(fs.readFileSync(path.join(dist,item.src))).digest('hex'),item.sha256,'Preserve photograph');
 const sc={window:{}};vm.runInNewContext(fs.readFileSync(path.join(dist,'schedule.js'),'utf8'),sc);const schedule=sc.window.ChurchSchedule;
@@ -38,4 +35,7 @@ assert.equal(schedule.next('thursday',new Date('2026-10-15T16:01:00Z')).start.to
 assert.ok(schedule.calendar('saturday',new Date('2026-10-16T22:59:00Z')).includes('DTSTART;TZID=Asia/Dubai:20261017T030000'));
 assert.ok(htmls.get('prayer.html').includes('id="prayer-form"'));
 assert.ok(htmls.get('live.html').includes('id="player-area"'));
-console.log('PASS: seven pages, unique IDs/headings, all internal links and anchors, unified navigation, ARIA targets, JS syntax, broadcast ID, exact giving details, preserved photographs, Dubai calendar boundaries.');
+console.log('PASS: six pages, unique IDs/headings, all internal links and anchors, unified navigation, ARIA targets, JS syntax, broadcast ID, preserved photographs, Dubai calendar boundaries.');
+
+assert.ok(!fs.existsSync(path.join(dist,'donate.html')),'Donation page removed');
+for(const file of ['app.js','mobile.js','config.js','schedule.js'])assert.ok(!/Hall 601|Melliran|Mankhool|Sharaf DG|PostalAddress|donationUrl|LOCATION:/i.test(fs.readFileSync(path.join(dist,file),'utf8')),file+' removed location or donation data');

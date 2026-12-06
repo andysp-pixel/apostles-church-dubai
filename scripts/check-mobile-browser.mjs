@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
-const pages=['index.html','about.html','live.html','sermons.html','prayer.html','donate.html','visit.html'];
+const pages=['index.html','about.html','live.html','sermons.html','prayer.html','visit.html'];
 const widths=[320,360,375,390,412,430],report=[];
 async function noOverflow(page,label){
  const result=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,html:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
@@ -39,12 +39,12 @@ try{
       await page.locator('.menu-toggle').tap();assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'true');await noOverflow(page,'open menu');
       const menuBox=await page.locator('#navigation').boundingBox();assert.ok(menuBox.height>=page.viewportSize().height-header.height-2,'Menu must extend below the header to the bottom of the viewport');
       assert.equal(await page.locator('.header').evaluate(el=>getComputedStyle(el).backdropFilter),'none','Header blur must not trap the fixed menu');
-      assert.equal(await page.locator('#navigation > a').count(),7);
+      assert.equal(await page.locator('#navigation > a').count(),6);
       await page.locator('#navigation > a').first().scrollIntoViewIfNeeded();const firstMenuItem=await page.locator('#navigation > a').first().boundingBox();assert.ok(firstMenuItem.y>=menuBox.y&&firstMenuItem.y+firstMenuItem.height<=menuBox.y+menuBox.height+1,'First menu link is visible');
       await page.locator('#navigation > a').last().scrollIntoViewIfNeeded();const lastMenuItem=await page.locator('#navigation > a').last().boundingBox();assert.ok(lastMenuItem.y>=menuBox.y&&lastMenuItem.y+lastMenuItem.height<=menuBox.y+menuBox.height+1,'Last menu link is reachable');
       await page.keyboard.press('Escape');assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false');
       if(file==='index.html'){
-       const footer=page.locator('.footer-new');await footer.scrollIntoViewIfNeeded();assert.ok((await footer.boundingBox()).height<560,'Default phone footer should stay compact');assert.equal(await page.locator('.ref-footer-links').getAttribute('open'),null);await page.locator('.ref-footer-links summary').tap();assert.ok(await page.locator('.ref-footer-links a[href="donate.html"]').isVisible());await noOverflow(page,'expanded compact footer');await page.locator('.ref-footer-links summary').tap();
+       const footer=page.locator('.footer-new');await footer.scrollIntoViewIfNeeded();assert.ok((await footer.boundingBox()).height<560,'Default phone footer should stay compact');assert.equal(await page.locator('.ref-footer-links').getAttribute('open'),null);await page.locator('.ref-footer-links summary').tap();assert.ok(await page.locator('.ref-footer-links a[href="live.html"]').isVisible());await noOverflow(page,'expanded compact footer');await page.locator('.ref-footer-links summary').tap();
        await page.evaluate(()=>window.scrollTo(0,0));
        const heroButtons=page.locator('.photo-hero .actions a');for(const link of await heroButtons.all()){const b=await link.boundingBox();assert.ok(b.height>=50&&b.x>=0&&b.x+b.width<=width+1);}
        const cta=await heroButtons.last().boundingBox();assert.ok(cta.y+cta.height<=(width===320?568:844)+1,'Hero actions should fit the first screen');
@@ -76,4 +76,4 @@ try{
  }
 }catch(error){failed=true;report.push({result:'failed',error:error.stack});console.error(error);}
 finally{await new Promise(resolve=>server.close(resolve));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2));}
-if(failed)process.exitCode=1;else console.log('PASS: Chromium and WebKit, six phone widths and four tablet/desktop widths; all seven pages. See test-results/mobile/report.json.');
+if(failed)process.exitCode=1;else console.log('PASS: Chromium and WebKit, six phone widths and four tablet/desktop widths; all six pages. See test-results/mobile/report.json.');

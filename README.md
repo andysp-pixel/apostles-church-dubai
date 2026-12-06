@@ -5,7 +5,7 @@ Complete responsive church website using the owner's navy/orange reference desig
 Production Worker: `apostles-church-dubai-web`.
 Cloudflare builds track `main`; build command is empty and deploy command is `npx wrangler deploy`. The tracked Wrangler configuration deploys the root website, and `.assetsignore` excludes development scripts, API source and documentation from public assets.
 
-All seven pages use one navigation tree. The worship hero, overlapping Live card, ministry shortcuts, service cards, recording cards, supplied photo grid and compact footer adapt to phones and computers. Original photographs, giving details, telephone, location and service times are preserved.
+All six pages use one navigation tree. The worship hero, overlapping Live card, ministry shortcuts, service cards, recording cards, supplied photo grid and compact footer adapt to phones and computers. Original photographs, telephone and service times are preserved. Donation pages, giving links, street addresses, maps and calendar locations have been removed. Old donation URLs redirect home.
 
 Edit the root HTML directly. Earlier Python generation helpers are retained for reference and must not regenerate this redesigned HTML. Shared presentation is in `styles.css` and `design.css`.
 
