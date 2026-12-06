@@ -2,7 +2,7 @@
 const VIDEO_ID = /^[\w-]{11}$/;
 const CHANNEL_ID = /^UC[\w-]{22}$/;
 const CACHE_SECONDS = 120;
-const DEFAULT_ORIGINS = ['https://apostleschurchdubai.org', 'https://www.apostleschurchdubai.org'];
+const DEFAULT_ORIGINS = ['https://apostleschurchofchristdubai.org', 'https://www.apostleschurchofchristdubai.org'];
 
 export function createLiveWorker({ fetcher = (...args) => fetch(...args), now = () => Date.now(), cache = null } = {}) {
   let token = null, tokenIdentity = '', tokenPromise = null;

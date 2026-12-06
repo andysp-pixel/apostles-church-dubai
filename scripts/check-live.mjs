@@ -8,7 +8,7 @@ let clock=Date.now();
 const channel='UC'+'A'.repeat(22),id='abcdefghijk';
 const env={YOUTUBE_CLIENT_ID:'test-client',YOUTUBE_CLIENT_SECRET:'test-secret',YOUTUBE_REFRESH_TOKEN:'test-refresh',YOUTUBE_CHANNEL_ID:channel};
 const live={id,snippet:{channelId:channel,title:'Church service'},status:{privacyStatus:'public',lifeCycleStatus:'live'},contentDetails:{enableEmbed:true}};
-const req=(query='',origin='https://apostleschurchdubai.org')=>new Request('https://worker.example/api/live'+query,{headers:{Origin:origin}});
+const req=(query='',origin='https://apostleschurchofchristdubai.org')=>new Request('https://worker.example/api/live'+query,{headers:{Origin:origin}});
 function fixture(items=[live],failure=false){
  const calls=[],entries=new Map();
  const cache={async match(key){const entry=entries.get(key.url);return entry&&entry.expires>clock?entry.response.clone():undefined;},async put(key,response){entries.set(key.url,{response:response.clone(),expires:clock+120000});}};
@@ -24,16 +24,16 @@ function fixture(items=[live],failure=false){
 }
 let f=fixture();
 let response=await f.worker.fetch(req(),env);
-assert.equal(response.status,200);assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://apostleschurchdubai.org');
+assert.equal(response.status,200);assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://apostleschurchofchristdubai.org');
 assert.equal((await response.json()).videoId,id);assert.equal(f.calls.length,2);
-response=await f.worker.fetch(req('?cacheBust=anything','https://www.apostleschurchdubai.org'),env);
-assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://www.apostleschurchdubai.org');assert.equal(f.calls.length,2,'Query strings must not bypass cache');
+response=await f.worker.fetch(req('?cacheBust=anything','https://www.apostleschurchofchristdubai.org'),env);
+assert.equal(response.headers.get('Access-Control-Allow-Origin'),'https://www.apostleschurchofchristdubai.org');assert.equal(f.calls.length,2,'Query strings must not bypass cache');
 clock+=121000;await f.worker.fetch(req(),env);assert.equal(f.calls.filter(c=>c.url.includes('oauth2')).length,1,'Reuse the still-valid access token');
 assert.equal(f.calls.length,3);
 assert.equal((await f.worker.fetch(req('', 'https://unrelated.example'),env)).status,403);
 const before=f.calls.length;response=await f.worker.fetch(req(),{});assert.equal(response.status,503);assert.equal(f.calls.length,before,'Unconfigured API must not request Google');
 assert.equal((await f.worker.fetch(new Request('https://worker.example/api/live',{method:'POST'}),env)).status,405);
-assert.equal((await f.worker.fetch(new Request('https://worker.example/api/live',{method:'OPTIONS',headers:{Origin:'https://apostleschurchdubai.org'}}),env)).status,204);
+assert.equal((await f.worker.fetch(new Request('https://worker.example/api/live',{method:'OPTIONS',headers:{Origin:'https://apostleschurchofchristdubai.org'}}),env)).status,204);
 assert.equal((await f.worker.fetch(new Request('https://worker.example/anything'),env)).status,404);
 for(const [items,state] of [[[],'offline'],[[{...live,contentDetails:{enableEmbed:false}}],'external'],[[{...live,status:{privacyStatus:'private',lifeCycleStatus:'live'}}],'offline'],[[{...live,status:{privacyStatus:'unlisted',lifeCycleStatus:'live'}}],'offline'],[[{...live,snippet:{channelId:'UC'+'B'.repeat(22),title:'Other channel'}}],'offline'],[[{...live,status:{privacyStatus:'public',lifeCycleStatus:'testing'}}],'offline']]){
  f=fixture(items);assert.equal((await (await f.worker.fetch(req(),env)).json()).state,state);
@@ -70,7 +70,7 @@ class El{
 const names=['player-area','broadcast-status','dubai-time','intro-play','watch-live','watch-tab','listen-tab','watch-panel','listen-panel','player-notice','live-audio','audio-description','audio-start','video-dialog'];
 const els=Object.fromEntries(names.map(name=>['#'+name,new El()]));els['.status-dot']=new El();els['#watch-tab'].setAttribute('aria-selected','true');els['#listen-tab'].setAttribute('aria-selected','false');
 let callbacks;
-const browser={window:{CHURCH_CONFIG:{liveStatusUrl:'https://worker.example/api/live'},matchMedia:()=>({matches:false}),addEventListener(){},open(){},ChurchLiveStatus:{monitor(opts){callbacks=opts;return{start(){},stop(){}};}}},document:{querySelector:sel=>els[sel]||null,querySelectorAll:()=>[],addEventListener(){},createElement:tag=>new El(tag),head:new El(),hidden:false},URL,Intl,Date,location:{href:'https://apostleschurchdubai.org/live.html'},setInterval(){},setTimeout(){},clearTimeout(){},navigator:{}};
+const browser={window:{CHURCH_CONFIG:{liveStatusUrl:'https://worker.example/api/live'},matchMedia:()=>({matches:false}),addEventListener(){},open(){},ChurchLiveStatus:{monitor(opts){callbacks=opts;return{start(){},stop(){}};}}},document:{querySelector:sel=>els[sel]||null,querySelectorAll:()=>[],addEventListener(){},createElement:tag=>new El(tag),head:new El(),hidden:false},URL,Intl,Date,location:{href:'https://apostleschurchofchristdubai.org/live.html'},setInterval(){},setTimeout(){},clearTimeout(){},navigator:{}};
 vm.runInNewContext(fs.readFileSync(path.join(dist,'app.js'),'utf8'),browser);
 callbacks.onStatus({state:'live',videoId:id,title:'Church service'});
 const area=els['#player-area'],first=area.querySelector('iframe[data-live-id]');assert.ok(first);assert.ok(first.src.includes('mute=1'));assert.equal(first.dataset.liveId,id);

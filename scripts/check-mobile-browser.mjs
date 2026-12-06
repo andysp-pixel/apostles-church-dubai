@@ -44,7 +44,7 @@ try{
       await page.locator('#navigation > a').last().scrollIntoViewIfNeeded();const lastMenuItem=await page.locator('#navigation > a').last().boundingBox();assert.ok(lastMenuItem.y>=menuBox.y&&lastMenuItem.y+lastMenuItem.height<=menuBox.y+menuBox.height+1,'Last menu link is reachable');
       await page.keyboard.press('Escape');assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false');
       if(file==='index.html'){
-       const footer=page.locator('.footer-new');await footer.scrollIntoViewIfNeeded();assert.ok((await footer.boundingBox()).height<560,'Default phone footer should stay compact');assert.equal(await page.locator('.ref-footer-links').getAttribute('open'),null);await page.locator('.ref-footer-links summary').tap();assert.ok(await page.locator('.ref-footer-links a[href="live.html"]').isVisible());await noOverflow(page,'expanded compact footer');await page.locator('.ref-footer-links summary').tap();
+       const footer=page.locator('.footer-new');await footer.scrollIntoViewIfNeeded();assert.ok((await footer.boundingBox()).height<560,'Phone footer should stay compact');assert.ok(await page.locator('.footer-email').isVisible());assert.equal(await page.locator('.footer-email').getAttribute('href'),'mailto:info@apostleschurchofchristdubai.org');await noOverflow(page,'footer contact details');
        await page.evaluate(()=>window.scrollTo(0,0));
        const heroButtons=page.locator('.photo-hero .actions a');for(const link of await heroButtons.all()){const b=await link.boundingBox();assert.ok(b.height>=50&&b.x>=0&&b.x+b.width<=width+1);}
        const cta=await heroButtons.last().boundingBox();assert.ok(cta.y+cta.height<=(width===320?568:844)+1,'Hero actions should fit the first screen');
