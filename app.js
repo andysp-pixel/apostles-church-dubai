@@ -41,7 +41,7 @@
   function showYouTubeBroadcast(){
     if(!area||!['live','selected'].includes(youtubeLive?.state))return;
     const confirmedLive=youtubeLive.state==='live';setStatus(confirmedLive?'Live now':'Church broadcast',confirmedLive);
-    $('#player-notice').textContent=confirmedLive?'The church is live. Use the player controls to turn on sound.':'Use the player controls to turn on sound. If the video cannot play here, select Watch on YouTube.';
+    $('#player-notice').textContent=confirmedLive?'The church is live. Use the player controls to turn on sound.':'Use the player controls for sound.';
     const existing=area.querySelector('iframe[data-live-id]');
     if(existing?.dataset.liveId===youtubeLive.videoId)return;
     stopLiveMedia();area.replaceChildren();
@@ -60,6 +60,7 @@
   if(area){
     const clock=()=>{$('#dubai-time').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',hour:'2-digit',minute:'2-digit'}).format(new Date())+' GST';};clock();setInterval(clock,60000);
     const videoUrl=safeHttps(config.videoHlsUrl);const audioUrl=safeHttps(config.audioStreamUrl);
+    if(!audioUrl){$('#listen-tab').hidden=true;const switcher=$('.mode-switch');if(switcher)switcher.hidden=true;}
     $('#intro-play').addEventListener('click',playIntro);
     if(videoUrl)$('#watch-live').innerHTML='Watch broadcast <span>▷</span>';
     $('#watch-live').addEventListener('click',()=>{autoLive=true;if(youtubeLive?.state==='live'){showYouTubeBroadcast();return;}if(youtubeLive?.state==='external'){window.open('https://www.youtube.com/watch?v='+youtubeLive.videoId,'_blank','noopener,noreferrer');return;}if(!videoUrl){window.open(broadcastId?'https://www.youtube.com/watch?v='+broadcastId:youtube+'/live','_blank','noopener,noreferrer');return;}stopLiveMedia();const current=generation;area.replaceChildren();const video=document.createElement('video');video.controls=true;video.playsInline=true;video.setAttribute('aria-label','Church video broadcast');area.append(video);$('#player-notice').textContent='Connecting to the broadcast…';video.addEventListener('playing',()=>{if(current!==generation)return;$('#player-notice').textContent='You are watching the church broadcast.';setStatus('Broadcast playing',true);});attachStream(video,videoUrl,current,()=>{$('#player-notice').textContent='The broadcast is unavailable right now. Please try again later or visit our YouTube channel.';setStatus('Broadcast unavailable');});});
