@@ -10,19 +10,6 @@
     const updateNext=()=>{const el=$('#next-gathering');if(!el)return;const s=window.ChurchSchedule.earliest();const text=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(s.start);el.textContent='Next gathering · '+text+' GST';};updateNext();setInterval(updateNext,60000);
     document.querySelectorAll('[data-add-calendar]').forEach(button=>button.addEventListener('click',()=>{const content=window.ChurchSchedule.calendar(button.dataset.addCalendar);if(!content)return;const blob=new Blob([content],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='apostles-'+button.dataset.addCalendar+'.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
   }
-  // Bible Gateway's official daily NIV JSONP response avoids CORS and requires no API key.
-  if($('#daily-verse')){
-    let request=null,lastLoad=0,timeout;
-    const plain=value=>{const parser=new DOMParser();return parser.parseFromString(String(value||''),'text/html').body.textContent.trim();};
-    const unavailable=()=>{if(!$('#daily-verse-text').dataset.loaded){/* Keep the readable Scripture fallback if the daily verse service is unavailable. */}};
-    window.apostlesDailyVerse=payload=>{
-      clearTimeout(timeout);const v=payload?.votd;if(!v||v.version_id!=='NIV'||!v.text||!v.reference){unavailable();return;}
-      $('#daily-verse-text').textContent=plain(v.text);$('#daily-verse-text').dataset.loaded='true';$('#daily-verse-reference').textContent=plain(v.reference)+' · NIV';
-      request?.remove();request=null;
-    };
-    const load=()=>{lastLoad=Date.now();request?.remove();request=document.createElement('script');request.src='https://www.biblegateway.com/votd/get/?format=json&version=NIV&callback=apostlesDailyVerse&_='+Math.floor(Date.now()/3600000);request.async=true;request.onerror=()=>{clearTimeout(timeout);unavailable();request?.remove();};document.head.append(request);timeout=setTimeout(unavailable,10000);};
-    load();setInterval(load,3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastLoad>1800000)load();});
-  }
   // Only real recordings supplied by the church are added; no sample sermons.
   const results=$('#sermon-results');const recent=$('#recent-configured-sermons');
   const entries=Array.isArray(window.CHURCH_CONFIG?.sermons)?window.CHURCH_CONFIG.sermons:[];

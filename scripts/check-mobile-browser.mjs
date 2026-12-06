@@ -45,6 +45,12 @@ try{
       await page.keyboard.press('Escape');assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false');
       if(file==='index.html'){
        const footer=page.locator('.footer-new');await footer.scrollIntoViewIfNeeded();assert.ok((await footer.boundingBox()).height<560,'Phone footer should stay compact');assert.ok(await page.locator('.footer-email').isVisible());assert.equal(await page.locator('.footer-email').getAttribute('href'),'mailto:info@apostleschurchofchristdubai.org');await noOverflow(page,'footer contact details');
+       assert.equal(await page.locator('#daily-verse-reference').textContent(),'2 Corinthians 5:20 · NIV');
+       assert.equal(await page.locator('#verse-pause').getAttribute('aria-label'),'Play verse slideshow','Reduced motion starts paused');
+       await page.locator('#verse-next').tap();assert.equal(await page.locator('#verse-position').textContent(),'2 / 4');assert.notEqual(await page.locator('#daily-verse-reference').textContent(),'2 Corinthians 5:20 · NIV');
+       await page.locator('#verse-previous').tap();assert.equal(await page.locator('#verse-position').textContent(),'1 / 4');assert.equal(await page.locator('#daily-verse-text').textContent(),'We are therefore Christ’s ambassadors.');
+       await page.locator('#verse-pause').tap();assert.equal(await page.locator('#verse-pause').getAttribute('aria-label'),'Pause verse slideshow');await page.locator('#verse-pause').tap();assert.equal(await page.locator('#verse-pause').getAttribute('aria-label'),'Play verse slideshow');
+       await noOverflow(page,'scripture slideshow');
        await page.evaluate(()=>window.scrollTo(0,0));
        const heroButtons=page.locator('.photo-hero .actions a');for(const link of await heroButtons.all()){const b=await link.boundingBox();assert.ok(b.height>=50&&b.x>=0&&b.x+b.width<=width+1);}
        const cta=await heroButtons.last().boundingBox();assert.ok(cta.y+cta.height<=(width===320?568:844)+1,'Hero actions should fit the first screen');
